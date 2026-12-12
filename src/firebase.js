@@ -7,7 +7,7 @@ import { getStorage } from "firebase/storage";
 import { getDatabase } from "firebase/database";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAGsCBbIL6H3yeQheO2cSd69cXk0yJVJh0",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
   authDomain: "pasabuy-fe4e9.firebaseapp.com",
   databaseURL: "https://pasabuy-fe4e9-default-rtdb.firebaseio.com",
   projectId: "pasabuy-fe4e9",
