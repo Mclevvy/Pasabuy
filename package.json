@@ -24,7 +24,7 @@
     "react-native": "^0.76.6",
     "react-native-safe-area-context": "^5.6.2",
     "react-native-screens": "^4.18.0",
-    "react-router-dom": "^6.30.6"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@types/react": "^18.2.26",
@@ -37,7 +37,6 @@
   "overrides": {
     "@babel/plugin-transform-modules-systemjs": "7.29.16",
     "@grpc/grpc-js": "1.14.7",
-    "@remix-run/router": "1.23.4",
     "@xmldom/xmldom": "0.8.15",
     "brace-expansion@1": "1.1.22",
     "brace-expansion@2": "2.1.8",
