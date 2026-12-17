@@ -17,10 +17,19 @@ service cloud.firestore {
 
     function canAcceptRequest() {
       return signedIn()
-        && (!resource.data.keys().hasAny(['acceptedBy']) || resource.data.acceptedBy == request.auth.uid)
-        && (request.resource.data.keys().hasAny(['acceptedBy'])
-              ? request.resource.data.acceptedBy : request.auth.uid) == request.auth.uid
+        && (!resource.data.keys().hasAny(['acceptedBy'])
+            || resource.data.acceptedBy == null
+            || resource.data.acceptedBy == request.auth.uid)
+        && request.resource.data.keys().hasAny(['acceptedBy'])
+        && request.resource.data.acceptedBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(pasabuyerFields());
+    }
+
+    // acceptedBy is locked once set; only a missing/null value may be claimed via canAcceptRequest
+    function acceptedByUnchanged() {
+      return !resource.data.keys().hasAny(['acceptedBy'])
+        || (request.resource.data.keys().hasAny(['acceptedBy'])
+            && request.resource.data.acceptedBy == resource.data.acceptedBy);
     }
 
     match /users/{userId} {
@@ -46,16 +55,23 @@ service cloud.firestore {
         && request.resource.data.acceptedBy == request.auth.uid
         && request.resource.data.keys().hasAny(['status'])
         && request.resource.data.status == 'accepted';
-      allow update: if
+      allow update: if acceptedByUnchanged() && (
         (signedIn() && resource.data.keys().hasAny(['userId']) && resource.data.userId == request.auth.uid)
         || (signedIn() && resource.data.keys().hasAny(['acceptedBy']) && resource.data.acceptedBy == request.auth.uid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(pasabuyerFields()));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(pasabuyerFields()))
+      );
       allow delete: if false;
     }
 
-    // Chat.jsx subscribes to the whole collection and filters client-side, so read stays signed-in only
+    // Participants only; clients query with where('participants', 'array-contains', uid).
+    // get on a missing doc (resource == null) stays allowed because chat creation pre-checks existence.
     match /chats/{chatId} {
-      allow read: if signedIn();
+      allow get: if signedIn() && (resource == null || (
+        resource.data.keys().hasAny(['participants'])
+        && request.auth.uid in resource.data.participants));
+      allow list: if signedIn()
+        && resource.data.keys().hasAny(['participants'])
+        && request.auth.uid in resource.data.participants;
       allow create: if signedIn()
         && request.resource.data.keys().hasAny(['participants'])
         && request.auth.uid in request.resource.data.participants;

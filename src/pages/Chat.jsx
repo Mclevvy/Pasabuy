@@ -8,7 +8,9 @@ import {
   updateDoc, 
   onSnapshot,
   arrayUnion,
-  serverTimestamp 
+  serverTimestamp,
+  query,
+  where
 } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -56,7 +58,10 @@ const Chat = () => {
     try {
       console.log("🔄 Fetching all chats...");
       
-      const chatsRef = collection(db, "chats");
+      const chatsRef = query(
+        collection(db, "chats"),
+        where("participants", "array-contains", currentUserId)
+      );
       
       const unsubscribe = onSnapshot(chatsRef, (querySnapshot) => {
         const allChats = [];
@@ -299,7 +304,10 @@ const Chat = () => {
 
     console.log("👂 Setting up global chat listener for notifications");
     
-    const chatsRef = collection(db, "chats");
+    const chatsRef = query(
+      collection(db, "chats"),
+      where("participants", "array-contains", userId)
+    );
     const unsubscribe = onSnapshot(chatsRef, (querySnapshot) => {
       let totalUnread = 0;
       
