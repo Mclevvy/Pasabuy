@@ -19,14 +19,19 @@ export const createUserProfile = async (userData) => {
     const user = auth.currentUser;
     if (!user) throw new Error('No user logged in');
 
-    const userRef = doc(db, 'users', user.uid);
-    await setDoc(userRef, {
+    const profile = {
       uid: user.uid,
       email: user.email,
       createdAt: serverTimestamp(),
-      lastLogin: serverTimestamp(),
-      ...userData
-    });
+      lastLogin: serverTimestamp()
+    };
+    // Whitelist client-editable profile fields; unknown keys are dropped.
+    for (const key of ['name', 'displayName', 'phone', 'photoURL']) {
+      if (typeof userData?.[key] === 'string') profile[key] = userData[key];
+    }
+
+    const userRef = doc(db, 'users', user.uid);
+    await setDoc(userRef, profile);
     
     return { success: true, message: 'User profile created successfully' };
   } catch (error) {
